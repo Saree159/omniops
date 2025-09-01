@@ -1,0 +1,87 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "OmniOps VM API (demo)", "version": "1.0.0" },
+  "paths": {
+    "/vms": {
+      "post": {
+        "summary": "Provision a virtual machine (Ubuntu/Windows, size small/medium/large)",
+        "operationId": "createVM",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["image", "size", "env", "owner"],
+                "properties": {
+                  "name": { "type": "string", "description": "VM name (required)" },
+                  "image": { "type": "string", "example": "ubuntu-22.04" },
+                  "size": { "type": "string", "enum": ["small", "medium", "large"], "example": "medium" },
+                  "env": { "type": "string", "enum": ["dev", "staging", "prod"], "example": "dev" },
+                  "owner": { "type": "string", "example": "alice" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "name": { "type": "string" },
+                  "image": { "type": "string" },
+                  "size": { "type": "string" },
+                  "env": { "type": "string" },
+                  "owner": { "type": "string" },
+                  "status": { "type": "string", "example": "provisioning" }
+                }
+              }
+            } }
+          }
+        }
+      }
+    },
+    "/vms/{id}": {
+      "get": {
+        "summary": "Get VM details",
+        "operationId": "getVM",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      },
+      "delete": {
+        "summary": "Delete VM (sensitive)",
+        "operationId": "deleteVM",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+    "/vms/{id}/snapshot": {
+      "post": {
+        "summary": "Create VM snapshot",
+        "operationId": "snapshotVM",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "name": { "type": "string" } } } } }
+        },
+        "responses": { "201": { "description": "Snapshot created" } }
+      }
+    },
+    "/vms/{id}/power/start": {
+      "post": { "summary": "Power on VM", "operationId": "powerOnVM",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "responses": { "202": { "description": "Powering on" } }
+      }
+    },
+    "/vms/{id}/power/stop": {
+      "post": { "summary": "Power off VM", "operationId": "powerOffVM",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "responses": { "202": { "description": "Powering off" } }
+      }
+    }
+  }
+}
